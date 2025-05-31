@@ -4,8 +4,8 @@
  */
 
 // Your server configuration (will be overridden by environment variables)
-const DEFAULT_BACKEND_SERVER = 'https://31.97.128.225:3443'; // Use HTTPS for Cloudflare Workers
-const DEFAULT_BACKEND_SERVER_HTTPS = 'https://31.97.128.225:3443';
+const DEFAULT_BACKEND_SERVER = 'https://containers.conflost.com:3443'; // Use HTTPS backend
+const DEFAULT_BACKEND_SERVER_HTTPS = 'https://containers.conflost.com:3443';
 
 // HTML content - we'll embed the GUI directly
 const HTML_CONTENT = `<!DOCTYPE html>
@@ -403,13 +403,13 @@ const HTML_CONTENT = `<!DOCTYPE html>
             <h3>Example API Calls</h3>
             <pre class="code">
 # Using API Key
-curl -H "x-api-key: YOUR_API_KEY" https://vps-containers.your-worker.workers.dev/api/containers
+curl -H "x-api-key: YOUR_API_KEY" http://31-97-128-225.nip.io:3000/containers
 
 # Create a Python container
 curl -X POST -H "x-api-key: YOUR_API_KEY" \\
      -H "Content-Type: application/json" \\
      -d '{"template": "python"}' \\
-     https://vps-containers.your-worker.workers.dev/api/containers/create
+     http://31-97-128-225.nip.io:3000/containers/create
             </pre>
         </div>
         
@@ -434,8 +434,8 @@ curl -X POST -H "x-api-key: YOUR_API_KEY" \\
     </div>
 
     <script>
-        // All API calls go through the worker proxy
-        const API_URL = '';  // Relative URLs - worker will proxy to backend
+        // Use worker proxy for API calls (avoids mixed content issues)
+        const API_URL = '';
         
         let authToken = localStorage.getItem('authToken');
         let currentUser = null;
@@ -761,7 +761,7 @@ curl -X POST -H "x-api-key: YOUR_API_KEY" \\
                     // Start polling for status
                     const statusCheckInterval = setInterval(async () => {
                         try {
-                            const statusResponse = await fetch(\`/api/containers/\${containerId}/status\`, {
+                            const statusResponse = await fetch(\`\${API_URL}/containers/\${containerId}/status\`, {
                                 headers: {'Authorization': \`Bearer \${authToken}\`}
                             });
                             
@@ -962,7 +962,7 @@ curl -X POST -H "x-api-key: YOUR_API_KEY" \\
             if (!confirm('Are you sure you want to stop this container?')) return;
             
             try {
-                const response = await fetch(\`/api/containers/\${containerId}/stop\`, {
+                const response = await fetch(\`\${API_URL}/containers/\${containerId}/stop\`, {
                     method: 'POST',
                     headers: {'Authorization': \`Bearer \${authToken}\`}
                 });
@@ -982,7 +982,7 @@ curl -X POST -H "x-api-key: YOUR_API_KEY" \\
             if (!confirm('Are you sure you want to delete this container? This action cannot be undone.')) return;
             
             try {
-                const response = await fetch(\`/api/containers/\${containerId}\`, {
+                const response = await fetch(\`\${API_URL}/containers/\${containerId}\`, {
                     method: 'DELETE',
                     headers: {'Authorization': \`Bearer \${authToken}\`}
                 });
@@ -1058,7 +1058,7 @@ curl -X POST "\${window.location.origin}/api/containers/\${containerId}/exec" \\
 
         async function toggleUserStatus(userId, activate) {
             try {
-                const response = await fetch(\`/api/auth/users/\${userId}\`, {
+                const response = await fetch(\`\${API_URL}/auth/users/\${userId}\`, {
                     method: 'PATCH',
                     headers: {
                         'Authorization': \`Bearer \${authToken}\`,
