@@ -5,3 +5,10 @@ coverage/
 tests/test-report.json
 users.db
 *.log
+
+# Never commit key/cert material or local data
+*.pem
+*.key
+*.crt
+*.csr
+*.db
